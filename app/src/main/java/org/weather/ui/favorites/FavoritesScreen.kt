@@ -1,7 +1,5 @@
 package org.weather.ui.favorites
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +17,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,9 +36,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.weather.domain.model.WeatherLocation
+import org.weather.ui.common.GlassCard
 import org.weather.ui.common.LocationSearchPanel
 import org.weather.ui.common.MessageBanner
 import org.weather.ui.common.SectionTitle
+import org.weather.ui.common.weatherScreenBackground
 
 @Composable
 fun FavoritesRoute(
@@ -89,7 +88,7 @@ private fun FavoritesScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .weatherScreenBackground(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -152,10 +151,10 @@ private fun FavoriteLocationCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    ElevatedCard(
+    GlassCard(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onOpenForecast),
+            .fillMaxWidth(),
+        onClick = onOpenForecast,
     ) {
         Row(
             modifier = Modifier
@@ -193,7 +192,7 @@ private fun FavoriteLocationCard(
 
 @Composable
 private fun EmptyFavoritesCard() {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -204,7 +203,7 @@ private fun EmptyFavoritesCard() {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "Добавьте город через поиск выше или сохраните текущую локацию на главном экране.",
+                text = "Добавьте город через поиск выше или сохраните текущую локацию на главном экране",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

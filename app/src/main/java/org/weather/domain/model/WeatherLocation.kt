@@ -24,10 +24,10 @@ data class WeatherLocation(
         private const val COORDINATE_EPSILON = 0.0001
 
         fun defaultHome(): WeatherLocation = WeatherLocation(
-            name = "Москва",
+            name = "Санкт-Петербург",
             country = "Россия",
-            latitude = 55.7558,
-            longitude = 37.6173,
+            latitude = 59.9386,
+            longitude = 30.3141,
         )
     }
 }

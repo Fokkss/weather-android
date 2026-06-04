@@ -5,7 +5,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val DateFormatter = DateTimeFormatter.ofPattern("d MMM", Locale("ru"))
+private val DateFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("ru"))
 
 fun Double.temperatureText(): String = "${roundToInt()}°C"
 

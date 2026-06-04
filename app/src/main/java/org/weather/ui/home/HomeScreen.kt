@@ -1,6 +1,5 @@
 package org.weather.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +37,7 @@ import org.weather.ui.common.LocationSearchPanel
 import org.weather.ui.common.MessageBanner
 import org.weather.ui.common.SectionTitle
 import org.weather.ui.common.WeatherForecastCard
+import org.weather.ui.common.weatherScreenBackground
 import org.weather.ui.rememberLocationPermissionAction
 
 @Composable
@@ -55,6 +55,13 @@ fun HomeRoute(
         if (state.message != null) {
             delay(3500)
             viewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(state.shouldRequestLocationOnStart) {
+        if (state.shouldRequestLocationOnStart) {
+            viewModel.onStartupLocationRequestConsumed()
+            detectLocation()
         }
     }
 
@@ -82,7 +89,7 @@ private fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .weatherScreenBackground(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

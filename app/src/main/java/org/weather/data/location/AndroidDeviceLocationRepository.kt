@@ -1,5 +1,6 @@
 package org.weather.data.location
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -19,7 +20,7 @@ import org.weather.domain.repository.DeviceLocationRepository
 import kotlin.coroutines.resume
 
 class AndroidDeviceLocationRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : DeviceLocationRepository {
     override suspend fun getCurrentLocation(): WeatherLocation? {
         if (!hasLocationPermission()) return null
@@ -45,7 +46,7 @@ class AndroidDeviceLocationRepository @Inject constructor(
         return fine == PackageManager.PERMISSION_GRANTED || coarse == PackageManager.PERMISSION_GRANTED
     }
 
-    // FIX
+    @SuppressLint("MissingPermission")
     private suspend fun LocationManager.bestLastKnownLocation(): Location? = withContext(Dispatchers.IO) {
         getProviders(true)
             .mapNotNull { provider ->
@@ -54,6 +55,8 @@ class AndroidDeviceLocationRepository @Inject constructor(
             .maxByOrNull { it.time }
     }
 
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
     private suspend fun LocationManager.requestSingleBestLocation(): Location? =
         suspendCancellableCoroutine { continuation ->
             val provider = when {
@@ -84,7 +87,6 @@ class AndroidDeviceLocationRepository @Inject constructor(
                 }
             }
 
-            // FIX
             runCatching {
                 requestSingleUpdate(provider, listener, Looper.getMainLooper())
             }.onFailure {

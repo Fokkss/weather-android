@@ -1,5 +1,7 @@
 package org.weather.ui.common
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,11 +21,11 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +35,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +48,35 @@ import org.weather.ui.format.pressureText
 import org.weather.ui.format.temperatureText
 import org.weather.ui.format.windSpeedText
 
+fun Modifier.weatherScreenBackground(): Modifier = background(
+    Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFFEAF7F4),
+            Color(0xFFF7FAFA),
+            Color(0xFFEFF4FF),
+        )
+    )
+)
+
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val cardModifier = if (onClick == null) modifier else modifier.clickable(onClick = onClick)
+    Card(
+        modifier = cardModifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+        ),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.74f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        content = { content() },
+    )
+}
+
 @Composable
 fun WeatherForecastCard(
     forecast: WeatherForecast,
@@ -51,10 +84,9 @@ fun WeatherForecastCard(
     modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null,
 ) {
-    ElevatedCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onOpenForecast),
+    GlassCard(
+        modifier = modifier.fillMaxWidth(),
+        onClick = onOpenForecast,
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -152,7 +184,7 @@ fun LocationSearchPanel(
     placeholder: String = "Москва или Санкт-Петербург",
     selectLabel: String = "Выбрать",
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+    GlassCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -212,7 +244,7 @@ fun LocationSearchPanel(
 
 @Composable
 fun LoadingCard(text: String, modifier: Modifier = Modifier) {
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+    GlassCard(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -233,7 +265,7 @@ fun ErrorCard(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+    GlassCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -266,7 +298,7 @@ fun MessageBanner(
     modifier: Modifier = Modifier,
 ) {
     if (text == null) return
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+    GlassCard(modifier = modifier.fillMaxWidth()) {
         Text(
             text = text,
             modifier = Modifier.padding(14.dp),

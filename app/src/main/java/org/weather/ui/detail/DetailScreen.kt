@@ -1,6 +1,5 @@
 package org.weather.ui.detail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,8 +37,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.weather.domain.model.DailyForecast
 import org.weather.domain.model.HourlyForecast
 import org.weather.ui.common.ErrorCard
+import org.weather.ui.common.GlassCard
 import org.weather.ui.common.LoadingCard
 import org.weather.ui.common.MetricChip
+import org.weather.ui.common.weatherScreenBackground
 import org.weather.ui.format.clockText
 import org.weather.ui.format.dateText
 import org.weather.ui.format.pressureText
@@ -96,7 +96,7 @@ private fun DetailScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .weatherScreenBackground(),
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -131,7 +131,7 @@ private fun DetailScreen(
 @Composable
 private fun CurrentDetailsCard(state: DetailUiState) {
     val forecast = state.forecast ?: return
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -202,7 +202,7 @@ private fun ForecastTabs(
 
 @Composable
 private fun HourlyForecastRow(forecast: HourlyForecast) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -248,7 +248,7 @@ private fun HourlyForecastRow(forecast: HourlyForecast) {
 
 @Composable
 private fun DailyForecastRow(forecast: DailyForecast) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -26,6 +26,7 @@ data class HomeUiState(
     val forecast: WeatherForecast? = null,
     val isWeatherLoading: Boolean = true,
     val weatherError: String? = null,
+    val shouldRequestLocationOnStart: Boolean = false,
     val query: String = "",
     val searchResults: List<WeatherLocation> = emptyList(),
     val isSearching: Boolean = false,
@@ -48,6 +49,11 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            _state.update {
+                it.copy(shouldRequestLocationOnStart = observeHomeLocation.currentOrNull() == null)
+            }
+        }
+        viewModelScope.launch {
             observeHomeLocation().collectLatest { location ->
                 loadWeather(location)
             }
@@ -58,6 +64,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             loadWeather(observeHomeLocation.current())
         }
+    }
+
+    fun onStartupLocationRequestConsumed() {
+        _state.update { it.copy(shouldRequestLocationOnStart = false) }
     }
 
     fun search(query: String) {
@@ -112,7 +122,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isDetectingLocation = true, message = null) }
             runCatching {
-                getCurrentDeviceLocation() ?: error("Не удалось получить координаты. Проверьте геолокацию в эмуляторе.")
+                getCurrentDeviceLocation() ?: error("Не удалось получить координаты.")
             }.onSuccess { location ->
                 saveHomeLocation(location)
                 _state.update {
@@ -187,13 +197,13 @@ fun Throwable.userMessage(fallback: String): String {
     val rawMessage = localizedMessage.orEmpty()
     return when {
         this is UnknownHostException || rawMessage.contains("Unable to resolve host", ignoreCase = true) ->
-            "Нет доступа к Open-Meteo. Проверьте интернет и DNS в эмуляторе."
+            "Нет доступа к Open-Meteo."
 
         this is SocketTimeoutException ->
             "Open-Meteo отвечает слишком долго. Попробуйте еще раз."
 
         this is IOException ->
-            "Не удалось подключиться к Open-Meteo. Проверьте сеть в эмуляторе."
+            "Не удалось подключиться к Open-Meteo. "
 
         rawMessage.isNotBlank() -> rawMessage
         else -> fallback

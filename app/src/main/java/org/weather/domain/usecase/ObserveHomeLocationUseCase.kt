@@ -14,4 +14,6 @@ class ObserveHomeLocationUseCase @Inject constructor(
         repository.observeHomeLocation().map { it ?: WeatherLocation.defaultHome() }
 
     suspend fun current(): WeatherLocation = invoke().first()
+
+    suspend fun currentOrNull(): WeatherLocation? = repository.observeHomeLocation().first()
 }
