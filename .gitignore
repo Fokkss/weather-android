@@ -1,10 +1,37 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# ide
+.idea/
+.ai/
 *.iml
-.gradle
-/local.properties
-/.idea/
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+
+# local machine config
 local.properties
+
+# android generated
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Kotlin / Java
+*.class
+out/
+.kotlin
+
+# logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# keystores / signing
+*.jks
+*.keystore
