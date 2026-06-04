@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -17,6 +18,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.weather.domain.model.WeatherLocation
 import org.weather.domain.repository.DeviceLocationRepository
+import java.util.Locale
 import kotlin.coroutines.resume
 
 class AndroidDeviceLocationRepository @Inject constructor(
@@ -29,21 +31,33 @@ class AndroidDeviceLocationRepository @Inject constructor(
         val lastKnown = locationManager.bestLastKnownLocation()
         val location = lastKnown ?: locationManager.requestSingleBestLocation()
 
-        return location?.let {
-            WeatherLocation(
-                name = "Текущая локация",
-                country = null,
-                admin1 = "%.4f, %.4f".format(it.latitude, it.longitude),
-                latitude = it.latitude,
-                longitude = it.longitude,
-            )
-        }
+        return location?.toWeatherLocation()
     }
 
     private fun hasLocationPermission(): Boolean {
         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
         return fine == PackageManager.PERMISSION_GRANTED || coarse == PackageManager.PERMISSION_GRANTED
+    }
+
+    @Suppress("DEPRECATION")
+    private suspend fun Location.toWeatherLocation(): WeatherLocation = withContext(Dispatchers.IO) {
+        val address = runCatching {
+            Geocoder(context, Locale.forLanguageTag("ru"))
+                .getFromLocation(latitude, longitude, 1)
+                ?.firstOrNull()
+        }.getOrNull()
+
+        WeatherLocation(
+            name = address?.locality
+                ?: address?.subAdminArea
+                ?: address?.adminArea
+                ?: "Текущая локация",
+            country = address?.countryName,
+            admin1 = address?.adminArea ?: "%.4f, %.4f".format(latitude, longitude),
+            latitude = latitude,
+            longitude = longitude,
+        )
     }
 
     @SuppressLint("MissingPermission")

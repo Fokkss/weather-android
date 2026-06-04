@@ -16,6 +16,17 @@ interface OpenMeteoWeatherApi {
         @Query("forecast_days") forecastDays: Int = 7,
     ): ResponseBody
 
+    @GET("ecmwf")
+    suspend fun ecmwfForecast(
+        @Query("latitude") latitude: Double,
+        @Query("longitude") longitude: Double,
+        @Query("current") current: String = CURRENT_FIELDS,
+        @Query("hourly") hourly: String = HOURLY_FIELDS,
+        @Query("daily") daily: String = DAILY_FIELDS,
+        @Query("timezone") timezone: String = "auto",
+        @Query("forecast_days") forecastDays: Int = 7,
+    ): ResponseBody
+
     companion object {
         const val BASE_URL = "https://api.open-meteo.com/v1/"
         private const val CURRENT_FIELDS =

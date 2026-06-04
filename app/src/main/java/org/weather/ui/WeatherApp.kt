@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,9 +31,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.weather.domain.model.WeatherLocation
+import org.weather.domain.model.AppSettings
 import org.weather.ui.detail.DetailRoute
 import org.weather.ui.favorites.FavoritesRoute
 import org.weather.ui.home.HomeRoute
+import org.weather.ui.settings.SettingsRoute
 
 sealed class WeatherScreen(
     val route: String,
@@ -41,6 +44,7 @@ sealed class WeatherScreen(
 ) {
     data object Home : WeatherScreen("home", "Главная", Icons.Default.Home)
     data object Favorites : WeatherScreen("favorites", "Избранное", Icons.Default.Favorite)
+    data object Settings : WeatherScreen("settings", "Настройки", Icons.Default.Settings)
 
     data object Detail : WeatherScreen("detail/{lat}/{lon}/{name}", "Прогноз", Icons.Default.Home) {
         fun createRoute(location: WeatherLocation): String =
@@ -49,9 +53,9 @@ sealed class WeatherScreen(
 }
 
 @Composable
-fun WeatherApp() {
+fun WeatherApp(settings: AppSettings) {
     val navController = rememberNavController()
-    val topLevelScreens = listOf(WeatherScreen.Home, WeatherScreen.Favorites)
+    val topLevelScreens = listOf(WeatherScreen.Home, WeatherScreen.Favorites, WeatherScreen.Settings)
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = topLevelScreens.any { screen ->
@@ -89,6 +93,7 @@ fun WeatherApp() {
         ) {
             composable(WeatherScreen.Home.route) {
                 HomeRoute(
+                    temperatureUnit = settings.temperatureUnit,
                     onOpenForecast = { navController.navigate(WeatherScreen.Detail.createRoute(it)) },
                 )
             }
@@ -105,7 +110,13 @@ fun WeatherApp() {
                     navArgument("name") { type = NavType.StringType },
                 ),
             ) {
-                DetailRoute(onBack = { navController.popBackStack() })
+                DetailRoute(
+                    temperatureUnit = settings.temperatureUnit,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(WeatherScreen.Settings.route) {
+                SettingsRoute()
             }
         }
     }

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import org.weather.domain.model.TemperatureUnit
 import org.weather.domain.model.WeatherLocation
 import org.weather.ui.common.ErrorCard
 import org.weather.ui.common.LoadingCard
@@ -42,6 +43,7 @@ import org.weather.ui.rememberLocationPermissionAction
 
 @Composable
 fun HomeRoute(
+    temperatureUnit: TemperatureUnit,
     onOpenForecast: (WeatherLocation) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -73,6 +75,7 @@ fun HomeRoute(
         onRetry = viewModel::retry,
         onOpenForecast = onOpenForecast,
         onAddToFavorites = viewModel::addCurrentToFavorites,
+        temperatureUnit = temperatureUnit,
     )
 }
 
@@ -85,6 +88,7 @@ private fun HomeScreen(
     onRetry: () -> Unit,
     onOpenForecast: (WeatherLocation) -> Unit,
     onAddToFavorites: () -> Unit,
+    temperatureUnit: TemperatureUnit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -160,6 +164,7 @@ private fun HomeScreen(
                 )
                 state.forecast != null -> WeatherForecastCard(
                     forecast = state.forecast,
+                    temperatureUnit = temperatureUnit,
                     onOpenForecast = { onOpenForecast(state.forecast.location) },
                     action = {
                         Row(

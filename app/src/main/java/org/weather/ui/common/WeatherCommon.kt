@@ -43,20 +43,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.weather.domain.model.WeatherForecast
 import org.weather.domain.model.WeatherLocation
+import org.weather.domain.model.TemperatureUnit
 import org.weather.ui.format.clockText
 import org.weather.ui.format.pressureText
 import org.weather.ui.format.temperatureText
 import org.weather.ui.format.windSpeedText
 
-fun Modifier.weatherScreenBackground(): Modifier = background(
-    Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFFEAF7F4),
-            Color(0xFFF7FAFA),
-            Color(0xFFEFF4FF),
+@Composable
+fun Modifier.weatherScreenBackground(): Modifier {
+    val colors = MaterialTheme.colorScheme
+    return background(
+        Brush.verticalGradient(
+            colors = listOf(
+                colors.primaryContainer.copy(alpha = 0.38f),
+                colors.background,
+                colors.secondaryContainer.copy(alpha = 0.32f),
+            )
         )
     )
-)
+}
 
 @Composable
 fun GlassCard(
@@ -80,6 +85,7 @@ fun GlassCard(
 @Composable
 fun WeatherForecastCard(
     forecast: WeatherForecast,
+    temperatureUnit: TemperatureUnit,
     onOpenForecast: () -> Unit,
     modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null,
@@ -127,7 +133,7 @@ fun WeatherForecastCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = forecast.current.temperature.temperatureText(),
+                    text = forecast.current.temperature.temperatureText(temperatureUnit),
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                 )

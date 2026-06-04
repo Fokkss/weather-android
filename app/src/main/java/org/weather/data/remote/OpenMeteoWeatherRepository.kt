@@ -20,10 +20,17 @@ class OpenMeteoWeatherRepository @Inject constructor(
     private val json: Json,
 ) : WeatherRepository {
     override suspend fun getForecast(location: WeatherLocation): WeatherForecast {
-        val body = weatherApi.forecast(
-            latitude = location.latitude,
-            longitude = location.longitude,
-        ).string()
+        val body = runCatching {
+            weatherApi.forecast(
+                latitude = location.latitude,
+                longitude = location.longitude,
+            ).string()
+        }.getOrElse {
+            weatherApi.ecmwfForecast(
+                latitude = location.latitude,
+                longitude = location.longitude,
+            ).string()
+        }
 
         return json.decodeFromString<ForecastDto>(body).toDomain(location)
     }

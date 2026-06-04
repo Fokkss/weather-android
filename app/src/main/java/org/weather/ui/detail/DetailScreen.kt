@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.weather.domain.model.TemperatureUnit
 import org.weather.domain.model.DailyForecast
 import org.weather.domain.model.HourlyForecast
 import org.weather.ui.common.ErrorCard
@@ -49,12 +50,14 @@ import org.weather.ui.format.windSpeedText
 
 @Composable
 fun DetailRoute(
+    temperatureUnit: TemperatureUnit,
     onBack: () -> Unit,
     viewModel: DetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     DetailScreen(
         state = state,
+        temperatureUnit = temperatureUnit,
         onBack = onBack,
         onRetry = viewModel::load,
         onModeChange = viewModel::setMode,
@@ -65,6 +68,7 @@ fun DetailRoute(
 @Composable
 private fun DetailScreen(
     state: DetailUiState,
+    temperatureUnit: TemperatureUnit,
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onModeChange: (ForecastMode) -> Unit,
@@ -105,7 +109,10 @@ private fun DetailScreen(
                 state.error != null -> item { ErrorCard(text = state.error, onRetry = onRetry) }
                 state.forecast != null -> {
                     item {
-                        CurrentDetailsCard(state)
+                        CurrentDetailsCard(
+                            state = state,
+                            temperatureUnit = temperatureUnit,
+                        )
                     }
                     item {
                         ForecastTabs(
@@ -115,11 +122,17 @@ private fun DetailScreen(
                     }
                     if (state.mode == ForecastMode.Hourly) {
                         items(state.forecast.hourly) { forecast ->
-                            HourlyForecastRow(forecast)
+                            HourlyForecastRow(
+                                forecast = forecast,
+                                temperatureUnit = temperatureUnit,
+                            )
                         }
                     } else {
                         items(state.forecast.daily) { forecast ->
-                            DailyForecastRow(forecast)
+                            DailyForecastRow(
+                                forecast = forecast,
+                                temperatureUnit = temperatureUnit,
+                            )
                         }
                     }
                 }
@@ -129,7 +142,10 @@ private fun DetailScreen(
 }
 
 @Composable
-private fun CurrentDetailsCard(state: DetailUiState) {
+private fun CurrentDetailsCard(
+    state: DetailUiState,
+    temperatureUnit: TemperatureUnit,
+) {
     val forecast = state.forecast ?: return
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -160,7 +176,7 @@ private fun CurrentDetailsCard(state: DetailUiState) {
                 )
             }
             Text(
-                text = forecast.current.temperature.temperatureText(),
+                text = forecast.current.temperature.temperatureText(temperatureUnit),
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -201,7 +217,10 @@ private fun ForecastTabs(
 }
 
 @Composable
-private fun HourlyForecastRow(forecast: HourlyForecast) {
+private fun HourlyForecastRow(
+    forecast: HourlyForecast,
+    temperatureUnit: TemperatureUnit,
+) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -238,7 +257,7 @@ private fun HourlyForecastRow(forecast: HourlyForecast) {
                 )
             }
             Text(
-                text = forecast.temperature.temperatureText(),
+                text = forecast.temperature.temperatureText(temperatureUnit),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -247,7 +266,10 @@ private fun HourlyForecastRow(forecast: HourlyForecast) {
 }
 
 @Composable
-private fun DailyForecastRow(forecast: DailyForecast) {
+private fun DailyForecastRow(
+    forecast: DailyForecast,
+    temperatureUnit: TemperatureUnit,
+) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -279,7 +301,7 @@ private fun DailyForecastRow(forecast: DailyForecast) {
                     }
                 }
                 Text(
-                    text = "${forecast.minTemperature.temperatureText()} / ${forecast.maxTemperature.temperatureText()}",
+                    text = "${forecast.minTemperature.temperatureText(temperatureUnit)} / ${forecast.maxTemperature.temperatureText(temperatureUnit)}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
